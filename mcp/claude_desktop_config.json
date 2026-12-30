@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "eu-epd-carbon-hub": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@apify/actors-mcp-server",
+        "--actors",
+        "biboo/eu-epd-carbon-hub"
+      ],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"
+      }
+    }
+  }
+}

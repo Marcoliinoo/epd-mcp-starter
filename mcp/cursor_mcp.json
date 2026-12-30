@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "eu-epd-carbon-hub": {
+      "url": "https://mcp.apify.com/?tools=biboo/eu-epd-carbon-hub"
+    }
+  }
+}

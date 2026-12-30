@@ -1,0 +1,15 @@
+{
+  "name": "epd-mcp-starter",
+  "version": "1.0.0",
+  "description": "MCP configs, n8n workflow, and Node.js/Python starter examples for querying 18,500+ European EN 15804 EPDs via biboo/eu-epd-carbon-hub.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "demo": "node examples/bom-carbon-calculator.mjs --demo",
+    "live": "node examples/bom-carbon-calculator.mjs"
+  },
+  "homepage": "https://apify.com/biboo/eu-epd-carbon-hub"
+}

@@ -1,0 +1,92 @@
+{
+  "name": "EU Construction EPD Expiry Monitor (biboo/eu-epd-carbon-hub)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [1],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "schedule-weekly-trigger",
+      "name": "Weekly Monday 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/biboo~eu-epd-carbon-hub/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "memory",
+              "value": "256"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"search\",\n  \"nodes\": [\"oekobaudat\", \"ibu\", \"epditaly\"],\n  \"onlyValid\": true,\n  \"expiringWithinDays\": 90,\n  \"maxItems\": 50\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "fetch-expiring-epds",
+      "name": "Fetch Expiring EU EPDs (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map((i) => i.json);\nif (items.length === 0) {\n  return [];\n}\n\nconst lines = items.map((epd) => {\n  const expiry = epd.validUntilDate || epd.validUntilYear || 'unknown';\n  const days = epd.daysUntilExpiry != null ? `${epd.daysUntilExpiry}d` : 'n/a';\n  return `- [${epd.node}] ${epd.name} (${epd.owner || 'N/A'}) | Reg: ${epd.regNo || 'N/A'} | Expires: ${expiry} (${days}) | ${epd.portalUrl}`;\n});\n\nreturn [\n  {\n    json: {\n      count: items.length,\n      generatedAt: new Date().toISOString(),\n      summaryMarkdown: `### EU EPDs Expiring Within 90 Days (${items.length})\\n\\n${lines.join('\\n')}`,\n      records: items,\n    },\n  },\n];"
+      },
+      "id": "format-alert-digest",
+      "name": "Format Expiry Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Weekly Monday 08:00": {
+      "main": [
+        [
+          {
+            "node": "Fetch Expiring EU EPDs (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Expiring EU EPDs (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Format Expiry Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
