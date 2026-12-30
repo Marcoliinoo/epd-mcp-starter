@@ -25,9 +25,8 @@ Query **ÖKOBAUDAT** (BMWSB/BBSR Germany), **IBU Data** (Pan-EU), and **EPDItaly
 
 ## 1. Connect to Claude Desktop, Cursor, or Any MCP Client (2 Minutes)
 
-### Option A — Hosted Apify MCP Server (Recommended, OAuth)
-Add this to your MCP configuration (`cursor_mcp.json` or Claude Desktop):
-
+### Option A — Hosted Apify MCP Server (OAuth — Cursor, Antigravity, or Claude Desktop Connectors UI)
+- **Cursor / Antigravity / remote-URL MCP clients** (`mcp/cursor_mcp.json`):
 ```json
 {
   "mcpServers": {
@@ -37,8 +36,10 @@ Add this to your MCP configuration (`cursor_mcp.json` or Claude Desktop):
   }
 }
 ```
+- **Claude Desktop (Remote OAuth):** open **Settings → Connectors → Add custom connector** and paste `https://mcp.apify.com/?tools=biboo/eu-epd-carbon-hub`. *(Do not put a raw `"url"` inside `claude_desktop_config.json`; use Option B below for config-file setup.)*
 
-### Option B — Local `npx` MCP Server (API Token)
+### Option B — Local `stdio` MCP Server (`claude_desktop_config.json` — API Token)
+Works reliably in `claude_desktop_config.json` (see [`mcp/claude_desktop_config.json`](./mcp/claude_desktop_config.json)):
 ```json
 {
   "mcpServers": {
